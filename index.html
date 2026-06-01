@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reflex Quiz — Pop Culture Speed Test</title>
+<meta name="description" content="Test your pop culture knowledge against the clock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#faf7f2;--bg2:#f3ede3;--bg3:#ede5d8;
+  --surface:#ffffff;--border:#e8e0d0;--border2:#d4c9b5;
+  --text:#1a1710;--muted:#7a7060;--muted2:#b0a490;
+  --accent:#c17b2a;--accent-bg:#fdf3e3;--accent-border:#e8c88a;
+  --green:#2a7a52;--green-bg:#e8f5ee;--green-border:#8acca8;
+  --red:#a02020;--red-bg:#faeaea;--red-border:#e8a0a0;
+  --blue:#2a4a8a;--blue-bg:#eaeef8;--blue-border:#8aaae8;
+  --purple:#6a2a8a;--purple-bg:#f3eaf8;--purple-border:#c8a0e8;
+  --r:12px;--rs:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+#app{width:100%;max-width:540px}
+.screen{display:none}.screen.active{display:block}
+
+/* TYPOGRAPHY */
+.logo{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem}
+h1.big{font-family:'Syne',sans-serif;font-size:clamp(36px,8vw,54px);font-weight:800;line-height:1.0;letter-spacing:-.02em;margin-bottom:.85rem}
+h1.big em{font-style:normal;color:var(--accent)}
+.sub{font-size:15px;color:var(--muted);line-height:1.65;margin-bottom:1.75rem}
+.section-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.75rem}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:12px 22px;border-radius:var(--rs);cursor:pointer;transition:all .15s;border:none}
+.btn-dark{background:var(--text);color:var(--bg)}.btn-dark:hover{opacity:.85;transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border2)}.btn-outline:hover{border-color:var(--text);background:var(--bg2)}
+.btn-accent{background:var(--accent);color:#fff}.btn-accent:hover{opacity:.88;transform:translateY(-1px)}
+.btn-sm{padding:9px 16px;font-size:12px}
+.btn-full{width:100%}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1.25rem 1.5rem}
+.card+.card{margin-top:.75rem}
+
+/* MODE SELECT */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+.mode-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--r);padding:1.25rem;cursor:pointer;transition:border-color .15s,background .15s;text-align:left}
+.mode-card:hover{border-color:var(--border2);background:var(--bg2)}
+.mode-card.selected{border-color:var(--accent);background:var(--accent-bg)}
+.mode-icon{font-size:24px;margin-bottom:.6rem}
+.mode-name{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;margin-bottom:.3rem}
+.mode-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.mode-badge{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;border-radius:99px;margin-top:.4rem}
+.badge-ranked{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.badge-casual{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+
+/* CASUAL CONFIG */
+.config-row{margin-bottom:1.25rem}
+.config-label{font-size:13px;font-weight:500;margin-bottom:.6rem;color:var(--text)}
+.chip-group{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--bg2);border:1px solid var(--border);border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;transition:all .15s;color:var(--text)}
+.chip:hover{border-color:var(--border2)}
+.chip.selected{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent);font-weight:500}
+.chip.cat-music.selected{background:var(--accent-bg);border-color:var(--accent-border);color:var(--accent)}
+.chip.cat-film.selected{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.chip.cat-pop.selected{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+
+/* NAME INPUT */
+.name-input{width:100%;padding:13px 16px;font-size:15px;font-family:'DM Sans',sans-serif;background:var(--surface);border:1px solid var(--border2);border-radius:var(--rs);color:var(--text);outline:none;margin-bottom:1rem;transition:border-color .2s}
+.name-input:focus{border-color:var(--accent)}
+.name-input::placeholder{color:var(--muted2)}
+
+/* GAME */
+.game-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.1rem}
+.g-label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+.g-val{font-family:'Syne',sans-serif;font-size:21px;font-weight:800}
+.g-right{text-align:right}
+.timer-wrap{height:5px;background:var(--bg3);border-radius:99px;overflow:hidden;margin-bottom:1.5rem}
+.timer-bar{height:100%;border-radius:99px;transition:width .1s linear,background .4s;background:var(--accent)}
+.cat-pill{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:.8rem}
+.cat-music{background:var(--accent-bg);color:var(--accent);border:1px solid var(--accent-border)}
+.cat-film{background:var(--red-bg);color:var(--red);border:1px solid var(--red-border)}
+.cat-pop{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.question{font-family:'Syne',sans-serif;font-size:clamp(16px,3.5vw,20px);font-weight:700;line-height:1.35;margin-bottom:1.35rem;min-height:54px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.9rem}
+.opt{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px 14px;font-size:14px;color:var(--text);cursor:pointer;text-align:left;transition:all .15s;line-height:1.4;font-family:'DM Sans',sans-serif}
+.opt:hover:not(:disabled){border-color:var(--border2);background:var(--bg2);transform:translateY(-1px)}
+.opt.correct{background:var(--green-bg);border-color:var(--green-border);color:var(--green)}
+.opt.wrong{background:var(--red-bg);border-color:var(--red-border);color:var(--red)}
+.opt:disabled{cursor:default}
+.pts-flash{text-align:center;font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--green);min-height:22px}
+.feedback{text-align:center;font-size:13px;color:var(--muted);min-height:18px;margin-top:4px}
+.progress-dots{display:flex;gap:5px;justify-content:center;margin-top:1.25rem;flex-wrap:wrap}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--bg3);border:1px solid var(--border)}
+.dot.done{background:var(--green);border-color:var(--green)}
+.dot.wrong-dot{background:var(--red);border-color:var(--red)}
+.dot.current{background:var(--muted2);border-color:var(--muted2)}
+.casual-banner{background:var(--green-bg);border:1px solid var(--green-border);border-radius:var(--rs);padding:6px 12px;font-size:12px;color:var(--green);text-align:center;margin-bottom:1rem}
+
+/* END */
+.end-rank{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:.6rem}
+.end-score{font-family:'Syne',sans-serif;font-size:clamp(52px,12vw,80px);font-weight:800;line-height:1;letter-spacing:-.04em;margin-bottom:.2rem}
+.end-label{font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+.end-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:1.25rem}
+.end-stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px 8px;text-align:center}
+.end-stat-num{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;margin-bottom:3px}
+.end-stat-label{font-size:10px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.share-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.75rem;cursor:pointer;transition:border-color .2s}
+.share-box:hover{border-color:var(--border2)}
+.share-hint{font-size:11px;color:var(--muted2);margin-top:.35rem}
+.copied-msg{font-size:12px;color:var(--green);min-height:18px;margin-bottom:.65rem}
+.vs-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem 1.25rem;margin-bottom:.75rem}
+.vs-row{display:flex;align-items:center;gap:10px;margin-bottom:.6rem}
+.vs-player{flex:1;text-align:center;padding:.65rem;background:var(--bg2);border-radius:var(--rs)}
+.vs-pname{font-size:12px;color:var(--muted);margin-bottom:2px}
+.vs-pnum{font-family:'Syne',sans-serif;font-size:22px;font-weight:800}
+.vs-sep{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted)}
+.vs-result{font-size:13px;text-align:center;font-weight:500}
+
+/* LEADERBOARD */
+.lb-tabs{display:flex;gap:6px;margin-bottom:1.25rem}
+.lb-tab{background:var(--bg2);border:1px solid var(--border);border-radius:99px;padding:7px 16px;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;color:var(--muted)}
+.lb-tab.active{background:var(--text);color:var(--bg);border-color:var(--text)}
+.lb-list{display:flex;flex-direction:column;gap:7px;margin-bottom:1.25rem}
+.lb-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:11px 14px;transition:border-color .15s}
+.lb-row.you{border-color:var(--accent-border);background:var(--accent-bg)}
+.lb-rank{font-family:'Syne',sans-serif;font-size:14px;font-weight:800;width:26px;text-align:center;color:var(--muted2)}
+.lb-name{flex:1;font-size:14px;font-weight:500}
+.lb-meta{text-align:right}
+.lb-pts{font-family:'Syne',sans-serif;font-size:15px;font-weight:800}
+.lb-correct{font-size:11px;color:var(--muted)}
+.lb-date{font-size:11px;color:var(--muted2)}
+.lb-empty{text-align:center;padding:2.5rem 1rem;color:var(--muted);font-size:14px}
+.lb-you-pos{background:var(--accent-bg);border:1px solid var(--accent-border);border-radius:var(--rs);padding:10px 14px;margin-bottom:.75rem;font-size:13px;color:var(--accent);text-align:center}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ① INTRO -->
+<div class="screen active" id="screen-intro">
+  <div class="logo">Reflex Quiz</div>
+  <h1 class="big">How fast<br>is your <em>brain?</em></h1>
+  <p class="sub">Music, movies, pop culture — answer before the clock. Speed = more points.</p>
+  <div class="btn-group">
+    <button class="btn btn-dark" onclick="show('screen-mode')">Play →</button>
+    <button class="btn btn-outline" onclick="showLB()">🏆 Leaderboard</button>
+  </div>
+</div>
+
+<!-- ② MODE SELECT -->
+<div class="screen" id="screen-mode">
+  <div class="logo">Reflex Quiz</div>
+  <div class="section-title">Choose your mode</div>
+  <div class="mode-grid">
+    <div class="mode-card selected" id="mc-ranked" onclick="selectMode('ranked')">
+      <div class="mode-icon">🏆</div>
+      <div class="mode-name">Ranked</div>
+      <div class="mode-desc">Mixed categories. Score goes to global leaderboard.</div>
+      <span class="mode-badge badge-ranked">Competitive</span>
+    </div>
+    <div class="mode-card" id="mc-casual" onclick="selectMode('casual')">
+      <div class="mode-icon">🎮</div>
+      <div class="mode-name">Casual</div>
+      <div class="mode-desc">Pick your category, difficulty and question count.</div>
+      <span class="mode-badge badge-casual">Just for fun</span>
+    </div>
+  </div>
+
+  <!-- Ranked config -->
+  <div id="cfg-ranked">
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="section-title" style="margin-bottom:.5rem">Ranked rules</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7">
+        ✦ 12 random questions from all categories<br>
+        ✦ 3 difficulty levels — speed increases each level<br>
+        ✦ Score is saved to the global leaderboard<br>
+        ✦ Challenge friends with your result link
+      </div>
+    </div>
+  </div>
+
+  <!-- Casual config -->
+  <div id="cfg-casual" style="display:none">
+    <div class="card" style="margin-bottom:1.25rem">
+      <div class="config-row">
+        <div class="config-label">Category</div>
+        <div class="chip-group" id="cfg-cats">
+          <div class="chip cat-music selected" onclick="toggleCat('music',this)">🎵 Music</div>
+          <div class="chip cat-film" onclick="toggleCat('film',this)">🎬 Film</div>
+          <div class="chip cat-pop" onclick="toggleCat('pop',this)">📱 Pop Culture</div>
+        </div>
+      </div>
+      <div class="config-row">
+        <div class="config-label">Difficulty</div>
+        <div class="chip-group">
+          <div class="chip selected" id="diff-easy" onclick="selectDiff('easy',this)">Easy</div>
+          <div class="chip" id="diff-medium" onclick="selectDiff('medium',this)">Medium</div>
+          <div class="chip" id="diff-hard" onclick="selectDiff('hard',this)">Hard</div>
+        </div>
+      </div>
+      <div class="config-row" style="margin-bottom:0">
+        <div class="config-label">Questions</div>
+        <div class="chip-group">
+          <div class="chip selected" id="qcount-10" onclick="selectQCount(10,this)">10</div>
+          <div class="chip" id="qcount-20" onclick="selectQCount(20,this)">20</div>
+          <div class="chip" id="qcount-30" onclick="selectQCount(30,this)">30</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="btn-group">
+    <button class="btn btn-dark" onclick="goName()">Continue →</button>
+    <button class="btn btn-outline" onclick="show('screen-intro')">Back</button>
+  </div>
+</div>
+
+<!-- ③ NAME -->
+<div class="screen" id="screen-name">
+  <div class="logo">Reflex Quiz</div>
+  <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:.5rem" id="name-title">What's your name?</div>
+  <p class="sub" id="name-sub">Your name appears on the leaderboard.</p>
+  <input class="name-input" id="name-input" type="text" placeholder="Enter your name..." maxlength="20" autocomplete="off">
+  <div class="btn-group">
+    <button class="btn btn-dark" onclick="confirmName()">Let's go →</button>
+    <button class="btn btn-outline" onclick="show('screen-mode')">Back</button>
+  </div>
+</div>
+
+<!-- ④ CHALLENGE ACCEPT -->
+<div class="screen" id="screen-chal">
+  <div class="logo">Reflex Quiz</div>
+  <div style="font-family:'Syne',sans-serif;font-size:26px;font-weight:800;margin-bottom:.5rem">You've been challenged!</div>
+  <p class="sub">Beat their score to win.</p>
+  <div class="card" style="margin-bottom:1.25rem">
+    <div style="font-size:13px;color:var(--muted);margin-bottom:.4rem" id="chal-from"></div>
+    <div style="font-family:'Syne',sans-serif;font-size:42px;font-weight:800;color:var(--accent)" id="chal-pts"></div>
+    <div style="font-size:12px;color:var(--muted)">points to beat</div>
+  </div>
+  <div class="btn-group">
+    <button class="btn btn-dark" onclick="goName()">Accept →</button>
+    <button class="btn btn-outline" onclick="show('screen-intro')">Back</button>
+  </div>
+</div>
+
+<!-- ⑤ GAME -->
+<div class="screen" id="screen-game">
+  <div id="casual-banner" class="casual-banner" style="display:none">Casual mode — scores not saved to leaderboard</div>
+  <div class="game-header">
+    <div>
+      <div class="g-label" id="g-mode-label">Ranked</div>
+      <div class="g-val" id="g-level">Lvl 1</div>
+    </div>
+    <div class="g-right">
+      <div class="g-label">Score</div>
+      <div class="g-val" id="g-score">0</div>
+    </div>
+  </div>
+  <div class="timer-wrap"><div class="timer-bar" id="timer-bar"></div></div>
+  <div id="g-cat"></div>
+  <div class="question" id="g-question"></div>
+  <div class="options" id="g-options"></div>
+  <div class="pts-flash" id="g-pts"></div>
+  <div class="feedback" id="g-feedback"></div>
+  <div class="progress-dots" id="g-dots"></div>
+</div>
+
+<!-- ⑥ END -->
+<div class="screen" id="screen-end">
+  <div class="end-rank" id="e-rank"></div>
+  <div class="end-score" id="e-score"></div>
+  <div class="end-label" id="e-label">points</div>
+  <div class="end-stats">
+    <div class="end-stat"><div class="end-stat-num" id="e-correct"></div><div class="end-stat-label">Correct</div></div>
+    <div class="end-stat"><div class="end-stat-num" id="e-streak"></div><div class="end-stat-label">Best streak</div></div>
+    <div class="end-stat"><div class="end-stat-num" id="e-avg"></div><div class="end-stat-label">Avg speed</div></div>
+  </div>
+  <div id="vs-result-box"></div>
+  <div class="share-box" id="share-box" onclick="copyShare()">
+    <div class="section-title">Challenge a friend</div>
+    <div style="font-size:14px;line-height:1.6" id="share-text"></div>
+    <div class="share-hint">Tap to copy link</div>
+  </div>
+  <div class="copied-msg" id="copied-msg"></div>
+  <div class="btn-group">
+    <button class="btn btn-dark" onclick="show('screen-mode')">Play again</button>
+    <button class="btn btn-outline" onclick="showLB()">🏆 Leaderboard</button>
+    <button class="btn btn-outline btn-sm" onclick="show('screen-intro')">Home</button>
+  </div>
+</div>
+
+<!-- ⑦ LEADERBOARD -->
+<div class="screen" id="screen-lb">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800">🏆 Leaderboard</div>
+    <button class="btn btn-outline btn-sm" onclick="show('screen-intro')">Back</button>
+  </div>
+  <div class="lb-tabs">
+    <div class="lb-tab active" id="tab-all" onclick="switchTab('all')">All time</div>
+    <div class="lb-tab" id="tab-week" onclick="switchTab('week')">This week</div>
+    <div class="lb-tab" id="tab-month" onclick="switchTab('month')">This month</div>
+  </div>
+  <div id="lb-you-pos"></div>
+  <div class="lb-list" id="lb-list"></div>
+  <button class="btn btn-dark btn-full" onclick="show('screen-mode')">Play now →</button>
+</div>
+
+</div>
+<script>
+// ── QUESTIONS ────────────────────────────────────────────────────
+const QS = [
+  {q:"Which band recorded 'Bohemian Rhapsody'?",opts:["The Beatles","Queen","Led Zeppelin","Pink Floyd"],a:1,cat:"music"},
+  {q:"Nirvana released 'Nevermind' in:",opts:["1989","1991","1993","1995"],a:1,cat:"music"},
+  {q:"Michael Jackson's 'Thriller' was released in:",opts:["1979","1982","1985","1988"],a:1,cat:"music"},
+  {q:"Which country is Daft Punk from?",opts:["UK","USA","France","Germany"],a:2,cat:"music"},
+  {q:"Adele's most streamed Spotify song?",opts:["Hello","Rolling in the Deep","Someone Like You","Skyfall"],a:2,cat:"music"},
+  {q:"Who sang 'Bad Guy'?",opts:["Ariana Grande","Dua Lipa","Billie Eilish","Olivia Rodrigo"],a:2,cat:"music"},
+  {q:"'Smells Like Teen Spirit' is by:",opts:["Pearl Jam","Soundgarden","Nirvana","Alice in Chains"],a:2,cat:"music"},
+  {q:"Taylor Swift's debut album year:",opts:["2004","2006","2008","2010"],a:1,cat:"music"},
+  {q:"Who is the 'King of Pop'?",opts:["Elvis Presley","Michael Jackson","Prince","David Bowie"],a:1,cat:"music"},
+  {q:"'Hotel California' is by:",opts:["The Doors","Fleetwood Mac","Eagles","The Beach Boys"],a:2,cat:"music"},
+  {q:"Eminem's real name:",opts:["Marshall Mathers","Marcus Matthers","Michael Mathers","Matthew Morris"],a:0,cat:"music"},
+  {q:"Who released 'Lemonade' in 2016?",opts:["Rihanna","Beyoncé","Nicki Minaj","Alicia Keys"],a:1,cat:"music"},
+  {q:"The Beatles are from:",opts:["London","Manchester","Liverpool","Birmingham"],a:2,cat:"music"},
+  {q:"'Shape of You' is by:",opts:["Sam Smith","Ed Sheeran","Shawn Mendes","Harry Styles"],a:1,cat:"music"},
+  {q:"Slim Shady is the alter ego of:",opts:["Jay-Z","Kanye West","Eminem","Drake"],a:2,cat:"music"},
+  {q:"'Blinding Lights' is by:",opts:["Justin Bieber","Post Malone","The Weeknd","Bruno Mars"],a:2,cat:"music"},
+  {q:"Lady Gaga's real name:",opts:["Stefani Germanotta","Maria Gonzalez","Laura Garibaldi","Susan Gallagher"],a:0,cat:"music"},
+  {q:"Hip-hop originated in which decade?",opts:["1960s","1970s","1980s","1990s"],a:1,cat:"music"},
+  {q:"'Uptown Funk' features Bruno Mars and:",opts:["Pharrell Williams","Mark Ronson","Cee Lo Green","Robin Thicke"],a:1,cat:"music"},
+  {q:"David Bowie's most famous alter ego:",opts:["Ziggy Stardust","Major Tom","Aladdin Sane","Nathan Adler"],a:0,cat:"music"},
+  {q:"'Purple Rain' is by:",opts:["Prince","Michael Jackson","Stevie Wonder","James Brown"],a:0,cat:"music"},
+  {q:"'Wonderwall' is by:",opts:["Blur","Pulp","Oasis","Radiohead"],a:2,cat:"music"},
+  {q:"Drake is from:",opts:["New York","Atlanta","Toronto","Los Angeles"],a:2,cat:"music"},
+  {q:"'Rolling in the Deep' is by:",opts:["Amy Winehouse","Duffy","Adele","Florence + Machine"],a:2,cat:"music"},
+  {q:"Rihanna is from which country?",opts:["Jamaica","Trinidad","Barbados","Haiti"],a:2,cat:"music"},
+  {q:"Which artist released 'Midnights'?",opts:["Olivia Rodrigo","Taylor Swift","Billie Eilish","Dua Lipa"],a:1,cat:"music"},
+  {q:"'Lose Yourself' is by:",opts:["Jay-Z","Kanye West","Eminem","50 Cent"],a:2,cat:"music"},
+  {q:"Which band had 'Stairway to Heaven'?",opts:["Deep Purple","Black Sabbath","Led Zeppelin","The Who"],a:2,cat:"music"},
+  {q:"Beyoncé's backup group was called:",opts:["En Vogue","Destiny's Child","TLC","Xscape"],a:1,cat:"music"},
+  {q:"'Mr. Brightside' is by:",opts:["The Strokes","The Killers","Interpol","Franz Ferdinand"],a:1,cat:"music"},
+  // FILM
+  {q:"Who played the Joker in 'The Dark Knight'?",opts:["Jared Leto","Joaquin Phoenix","Heath Ledger","Jack Nicholson"],a:2,cat:"film"},
+  {q:"Game of Thrones ran for how many seasons?",opts:["6","7","8","9"],a:2,cat:"film"},
+  {q:"Walter White's drug alias:",opts:["Heisenberg","Eisenberg","Hawking","Weinstein"],a:0,cat:"film"},
+  {q:"Tony Stark is played by:",opts:["Chris Evans","Robert Downey Jr.","Mark Ruffalo","Chris Hemsworth"],a:1,cat:"film"},
+  {q:"'I'll be back' is from:",opts:["Predator","RoboCop","The Terminator","Total Recall"],a:2,cat:"film"},
+  {q:"'The Shawshank Redemption' is based on a story by:",opts:["John Grisham","Stephen King","Dean Koontz","James Patterson"],a:1,cat:"film"},
+  {q:"Who directed 'Pulp Fiction'?",opts:["Martin Scorsese","David Fincher","Quentin Tarantino","Christopher Nolan"],a:2,cat:"film"},
+  {q:"'Forrest Gump' stars:",opts:["Tom Cruise","Tom Hanks","Tim Allen","Tom Hardy"],a:1,cat:"film"},
+  {q:"'The Silence of the Lambs' villain:",opts:["Norman Bates","Patrick Bateman","Hannibal Lecter","John Doe"],a:2,cat:"film"},
+  {q:"'My Heart Will Go On' is from:",opts:["Ghost","Titanic","The Bodyguard","Dirty Dancing"],a:1,cat:"film"},
+  {q:"'Inception' was directed by:",opts:["Denis Villeneuve","Christopher Nolan","Ridley Scott","James Cameron"],a:1,cat:"film"},
+  {q:"'Parasite' won Best Picture Oscar in:",opts:["2019","2020","2021","2022"],a:1,cat:"film"},
+  {q:"Who voices Woody in Toy Story?",opts:["Tom Hanks","Bill Murray","Robin Williams","John Goodman"],a:0,cat:"film"},
+  {q:"'The Matrix' was released in:",opts:["1997","1998","1999","2000"],a:2,cat:"film"},
+  {q:"'No Country for Old Men' won how many Oscars?",opts:["2","3","4","5"],a:2,cat:"film"},
+  {q:"Darth Vader's voice:",opts:["Christopher Lee","Ian McDiarmid","James Earl Jones","David Prowse"],a:2,cat:"film"},
+  {q:"'Fight Club' is based on a novel by:",opts:["Bret Easton Ellis","Chuck Palahniuk","Douglas Coupland","Irvine Welsh"],a:1,cat:"film"},
+  {q:"Gollum was played by:",opts:["Ian Holm","Andy Serkis","Elijah Wood","Sean Astin"],a:1,cat:"film"},
+  {q:"'Get Out' was directed by:",opts:["Ava DuVernay","Ryan Coogler","Jordan Peele","Spike Lee"],a:2,cat:"film"},
+  {q:"Daniel Craig's first Bond film:",opts:["Die Another Day","Casino Royale","Quantum of Solace","Skyfall"],a:1,cat:"film"},
+  {q:"'Interstellar' was directed by:",opts:["Ridley Scott","Christopher Nolan","Denis Villeneuve","J.J. Abrams"],a:1,cat:"film"},
+  {q:"'Schindler's List' director:",opts:["Francis Ford Coppola","Stanley Kubrick","Steven Spielberg","Martin Scorsese"],a:2,cat:"film"},
+  {q:"'The Godfather' is based on a novel by:",opts:["Elmore Leonard","Mario Puzo","Don DeLillo","Tom Clancy"],a:1,cat:"film"},
+  {q:"Who played Captain Jack Sparrow?",opts:["Brad Pitt","Johnny Depp","Orlando Bloom","Jude Law"],a:1,cat:"film"},
+  {q:"'Joker' (2019) stars:",opts:["Mark Ruffalo","Jared Leto","Joaquin Phoenix","Jim Carrey"],a:2,cat:"film"},
+  {q:"'Avatar' (2009) was directed by:",opts:["Roland Emmerich","Peter Jackson","James Cameron","Michael Bay"],a:2,cat:"film"},
+  {q:"'Whiplash' director:",opts:["David Fincher","Damien Chazelle","Derek Cianfrance","Darren Aronofsky"],a:1,cat:"film"},
+  {q:"'Mad Max: Fury Road' stars:",opts:["Russell Crowe","Idris Elba","Tom Hardy","Michael Fassbender"],a:2,cat:"film"},
+  {q:"'Black Panther' is set in:",opts:["Zamunda","Wakanda","Genosha","Latveria"],a:1,cat:"film"},
+  {q:"'La La Land' stars Emma Stone and:",opts:["Bradley Cooper","Jake Gyllenhaal","Ryan Gosling","Miles Teller"],a:2,cat:"film"},
+  // POP
+  {q:"Stranger Things streams on:",opts:["HBO","Disney+","Netflix","Amazon"],a:2,cat:"pop"},
+  {q:"'The Office' is set in:",opts:["Chicago","Scranton","Albany","Buffalo"],a:1,cat:"pop"},
+  {q:"TikTok was originally called:",opts:["Vine","Musical.ly","Dubsmash","Triller"],a:1,cat:"pop"},
+  {q:"The first iPhone launched in:",opts:["2005","2006","2007","2008"],a:2,cat:"pop"},
+  {q:"Who created Facebook?",opts:["Elon Musk","Jack Dorsey","Mark Zuckerberg","Larry Page"],a:2,cat:"pop"},
+  {q:"'Wordle' was created by:",opts:["Josh Wardle","James Wardle","Jake White","John Walker"],a:0,cat:"pop"},
+  {q:"'Friends' ran for how many seasons?",opts:["8","9","10","11"],a:2,cat:"pop"},
+  {q:"'Breaking Bad' is set in:",opts:["Phoenix","Albuquerque","Tucson","Santa Fe"],a:1,cat:"pop"},
+  {q:"YouTube launched in:",opts:["2003","2004","2005","2006"],a:2,cat:"pop"},
+  {q:"'Squid Game' is from:",opts:["Japan","China","South Korea","Thailand"],a:2,cat:"pop"},
+  {q:"Twitter was founded in:",opts:["2004","2005","2006","2007"],a:2,cat:"pop"},
+  {q:"'Game of Thrones' books are by:",opts:["J.R.R. Tolkien","George R.R. Martin","Patrick Rothfuss","Brandon Sanderson"],a:1,cat:"pop"},
+  {q:"Disney+ launched in:",opts:["2018","2019","2020","2021"],a:1,cat:"pop"},
+  {q:"Who plays Jon Snow?",opts:["Richard Madden","Alfie Allen","Kit Harington","Nikolaj Coster-Waldau"],a:2,cat:"pop"},
+  {q:"Netflix started as a:",opts:["Streaming service","DVD rental company","TV channel","Production studio"],a:1,cat:"pop"},
+  {q:"'The Last of Us' is based on a:",opts:["Book","Comic","Video game","Film"],a:2,cat:"pop"},
+  {q:"Instagram was bought by Facebook in:",opts:["2010","2011","2012","2013"],a:2,cat:"pop"},
+  {q:"'Wednesday' on Netflix stars:",opts:["Joey King","Jenna Ortega","Millie Bobby Brown","Sadie Sink"],a:1,cat:"pop"},
+  {q:"ChatGPT launched publicly in:",opts:["2021","2022","2023","2024"],a:1,cat:"pop"},
+  {q:"'Euphoria' airs on:",opts:["Netflix","Amazon","HBO","Showtime"],a:2,cat:"pop"},
+  {q:"Snapchat was founded in:",opts:["2010","2011","2012","2013"],a:1,cat:"pop"},
+  {q:"'Succession' ran for how many seasons?",opts:["3","4","5","6"],a:1,cat:"pop"},
+  {q:"The 'Metaverse' push was led by:",opts:["Google","Apple","Meta","Microsoft"],a:2,cat:"pop"},
+  {q:"'Ted Lasso' streams on:",opts:["Netflix","HBO","Apple TV+","Peacock"],a:2,cat:"pop"},
+  {q:"'The Bear' is set in:",opts:["New York","Chicago","Los Angeles","Boston"],a:1,cat:"pop"},
+];
+
+const catLabel={music:"Music",film:"Film",pop:"Pop Culture"};
+const catClass={music:"cat-music",film:"cat-film",pop:"cat-pop"};
+
+// ── STATE ────────────────────────────────────────────────────────
+let playerName="";
+let gameMode="ranked"; // ranked | casual
+let casualConfig={cats:["music"],diff:"easy",qcount:10};
+let challengeData=null;
+let currentSeed=null;
+let gameQuestions=[];
+let idx,score,timer,timeLeft,maxTime,answered,correct,streak,bestStreak,times;
+let lbTab="all";
+
+// ── HELPERS ──────────────────────────────────────────────────────
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function seededRand(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return Math.abs(s)/2147483648}}
+function seededShuffle(arr,seed){const a=[...arr],rng=seededRand(seed);for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function makeSeed(){return Math.floor(Math.random()*1e7)}
+function timeLabel(ts){const d=Date.now()-ts;if(d<604800000)return'this week';if(d<2592000000)return'this month';return null}
+
+// ── MODE CONFIG ──────────────────────────────────────────────────
+function selectMode(m){
+  gameMode=m;
+  document.getElementById('mc-ranked').classList.toggle('selected',m==='ranked');
+  document.getElementById('mc-casual').classList.toggle('selected',m==='casual');
+  document.getElementById('cfg-ranked').style.display=m==='ranked'?'block':'none';
+  document.getElementById('cfg-casual').style.display=m==='casual'?'block':'none';
+}
+
+function toggleCat(cat,el){
+  const sel=casualConfig.cats;
+  const i=sel.indexOf(cat);
+  if(i>=0){if(sel.length===1)return;sel.splice(i,1);el.classList.remove('selected')}
+  else{sel.push(cat);el.classList.add('selected')}
+}
+
+function selectDiff(d,el){
+  casualConfig.diff=d;
+  document.querySelectorAll('#cfg-casual .chip[id^="diff-"]').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function selectQCount(n,el){
+  casualConfig.qcount=n;
+  document.querySelectorAll('#cfg-casual .chip[id^="qcount-"]').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+// ── NAME ─────────────────────────────────────────────────────────
+function goName(){
+  document.getElementById('name-input').value=playerName||'';
+  show('screen-name');
+  setTimeout(()=>document.getElementById('name-input').focus(),100);
+}
+
+function confirmName(){
+  const n=document.getElementById('name-input').value.trim();
+  if(!n){document.getElementById('name-input').focus();return}
+  playerName=n;startGame();
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('screen-name').classList.contains('active'))confirmName();
+});
+
+// ── LEADERBOARD ──────────────────────────────────────────────────
+function getLB(){try{return JSON.parse(localStorage.getItem('rq_lb')||'[]')}catch{return[]}}
+function saveLB(e){localStorage.setItem('rq_lb',JSON.stringify(e))}
+
+function addToLB(name,score,correct){
+  const lb=getLB();
+  const ex=lb.findIndex(e=>e.name===name);
+  const entry={name,score,correct,date:Date.now()};
+  if(ex>=0){if(score>lb[ex].score)lb[ex]=entry}
+  else lb.push(entry);
+  lb.sort((a,b)=>b.score-a.score);
+  saveLB(lb.slice(0,100));
+}
+
+function showLB(){renderLB();show('screen-lb')}
+
+function switchTab(t){
+  lbTab=t;
+  ['all','week','month'].forEach(x=>{
+    document.getElementById('tab-'+x).classList.toggle('active',x===t);
+  });
+  renderLB();
+}
+
+function renderLB(){
+  const now=Date.now();
+  let lb=getLB();
+  if(lbTab==='week')lb=lb.filter(e=>now-e.date<604800000);
+  else if(lbTab==='month')lb=lb.filter(e=>now-e.date<2592000000);
+  lb.sort((a,b)=>b.score-a.score);
+
+  const posEl=document.getElementById('lb-you-pos');
+  const myPos=lb.findIndex(e=>e.name===playerName);
+  if(playerName&&myPos>=0&&myPos>9){
+    posEl.innerHTML=`<div class="lb-you-pos">You are ranked #${myPos+1} with ${lb[myPos].score} pts</div>`;
+  } else posEl.innerHTML='';
+
+  const el=document.getElementById('lb-list');
+  if(!lb.length){el.innerHTML='<div class="lb-empty">No scores yet — be the first! 🚀</div>';return}
+  const medals=['🥇','🥈','🥉'];
+  el.innerHTML=lb.slice(0,20).map((e,i)=>`
+    <div class="lb-row${e.name===playerName?' you':''}">
+      <div class="lb-rank">${medals[i]||i+1}</div>
+      <div class="lb-name">${e.name}${e.name===playerName?' <span style="font-size:11px;color:var(--accent)">(you)</span>':''}</div>
+      <div class="lb-meta">
+        <div class="lb-pts">${e.score}</div>
+        <div class="lb-correct">${e.correct}/12 correct</div>
+      </div>
+    </div>`).join('');
+}
+
+// ── CHALLENGE LINK ───────────────────────────────────────────────
+function buildLink(name,score,seed){
+  const base=location.href.split('?')[0];
+  return base+'?c=1&cn='+encodeURIComponent(name)+'&cs='+score+'&seed='+seed;
+}
+
+function checkChallenge(){
+  const p=new URLSearchParams(location.search);
+  if(p.get('c')==='1'){
+    challengeData={name:p.get('cn')||'Someone',score:parseInt(p.get('cs'))||0,seed:parseInt(p.get('seed'))||makeSeed()};
+    document.getElementById('chal-from').textContent=challengeData.name+' scored:';
+    document.getElementById('chal-pts').textContent=challengeData.score;
+    show('screen-chal');
+  }
+}
+
+// ── GAME ─────────────────────────────────────────────────────────
+function startGame(){
+  idx=0;score=0;correct=0;streak=0;bestStreak=0;times=[];
+  currentSeed=challengeData?challengeData.seed:makeSeed();
+
+  let pool=QS;
+  if(gameMode==='casual'){
+    pool=QS.filter(q=>casualConfig.cats.includes(q.cat));
+    if(casualConfig.diff==='hard')pool=pool.slice(Math.floor(pool.length*0.5));
+    else if(casualConfig.diff==='medium')pool=pool.slice(Math.floor(pool.length*0.25));
+  }
+  gameQuestions=seededShuffle(pool,currentSeed).slice(0,gameMode==='casual'?casualConfig.qcount:12);
+
+  document.getElementById('casual-banner').style.display=gameMode==='casual'?'block':'none';
+  document.getElementById('g-mode-label').textContent=gameMode==='ranked'?'Ranked':'Casual';
+  show('screen-game');buildDots();loadQ();
+}
+
+function getMaxTime(i){
+  if(gameMode==='casual'){
+    const base=casualConfig.diff==='easy'?10000:casualConfig.diff==='medium'?7000:5000;
+    return Math.max(base-(i>8?2000:i>4?1000:0),3000);
+  }
+  return i<4?8000:i<8?6000:4500;
+}
+
+function buildDots(){
+  document.getElementById('g-dots').innerHTML=gameQuestions.map((_,i)=>`<div class="dot" id="dot-${i}"></div>`).join('');
+}
+
+function updateDots(){
+  gameQuestions.forEach((_,i)=>{
+    const d=document.getElementById('dot-'+i);if(!d)return;
+    d.className='dot'+(i<idx?' done':i===idx?' current':'');
+  });
+}
+
+function loadQ(){
+  answered=false;
+  const q=gameQuestions[idx];
+  maxTime=getMaxTime(idx);timeLeft=maxTime;
+  document.getElementById('g-level').textContent=gameMode==='ranked'?(idx<4?'Lvl 1':idx<8?'Lvl 2':'Lvl 3'):(casualConfig.diff.charAt(0).toUpperCase()+casualConfig.diff.slice(1));
+  document.getElementById('g-cat').innerHTML=`<span class="cat-pill ${catClass[q.cat]}">${catLabel[q.cat]}</span>`;
+  document.getElementById('g-question').textContent=q.q;
+  document.getElementById('g-pts').textContent='';
+  document.getElementById('g-feedback').textContent='';
+  const bar=document.getElementById('timer-bar');
+  bar.style.width='100%';bar.style.background='var(--accent)';
+  const opts=document.getElementById('g-options');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>pick(i);opts.appendChild(b)});
+  updateDots();
+  clearInterval(timer);
+  const start=Date.now();
+  timer=setInterval(()=>{
+    timeLeft=maxTime-(Date.now()-start);
+    if(timeLeft<=0){timeLeft=0;clearInterval(timer);pick(-1);return}
+    const pct=(timeLeft/maxTime)*100;
+    bar.style.width=pct+'%';
+    bar.style.background=pct>50?'var(--accent)':pct>25?'#c17b2a':'var(--red)';
+  },50);
+}
+
+function pick(chosen){
+  if(answered)return;
+  answered=true;clearInterval(timer);
+  const q=gameQuestions[idx];
+  times.push((maxTime-timeLeft)/1000);
+  document.querySelectorAll('.opt').forEach((b,i)=>{
+    b.disabled=true;
+    if(i===q.a)b.classList.add('correct');
+    else if(i===chosen)b.classList.add('wrong');
+  });
+  document.getElementById('timer-bar').style.width='0%';
+  const dot=document.getElementById('dot-'+idx);
+  if(chosen===q.a){
+    const pts=Math.round(100+(timeLeft/maxTime)*150);
+    score+=pts;correct++;streak++;if(streak>bestStreak)bestStreak=streak;
+    document.getElementById('g-score').textContent=score;
+    document.getElementById('g-pts').textContent='+'+pts;
+    document.getElementById('g-feedback').textContent='✓ Correct!';
+    if(dot)dot.className='dot done';
+  } else {
+    streak=0;
+    document.getElementById('g-feedback').textContent=chosen===-1?'Time\'s up! Answer: '+q.opts[q.a]:'Wrong. Answer: '+q.opts[q.a];
+    if(dot)dot.className='dot wrong-dot';
+  }
+  idx++;
+  if(idx<gameQuestions.length)setTimeout(loadQ,1500);
+  else setTimeout(showEnd,1500);
+}
+
+function showEnd(){
+  if(gameMode==='ranked')addToLB(playerName,score,correct);
+  const avg=times.length?(times.reduce((a,b)=>a+b,0)/times.length).toFixed(1):'—';
+  const total=gameQuestions.length;
+  const pct=Math.round((score/(total*250))*100);
+  const rank=pct>=85?'Speed Demon 🔥':pct>=65?'Sharp Mind ⚡':pct>=40?'Getting There 📈':'Keep Practicing 💪';
+  document.getElementById('e-rank').textContent=gameMode==='casual'?'Casual Mode 🎮':rank;
+  document.getElementById('e-score').textContent=score;
+  document.getElementById('e-label').textContent=gameMode==='ranked'?'ranked points':'points (not ranked)';
+  document.getElementById('e-correct').textContent=correct;
+  document.getElementById('e-streak').textContent=bestStreak;
+  document.getElementById('e-avg').textContent=avg+'s';
+
+  // VS result
+  const vsEl=document.getElementById('vs-result-box');
+  if(challengeData){
+    const won=score>challengeData.score,tied=score===challengeData.score;
+    vsEl.innerHTML=`<div class="vs-box">
+      <div class="section-title" style="margin-bottom:.75rem">Challenge result</div>
+      <div class="vs-row">
+        <div class="vs-player"><div class="vs-pname">You</div><div class="vs-pnum">${score}</div></div>
+        <div class="vs-sep">vs</div>
+        <div class="vs-player"><div class="vs-pname">${challengeData.name}</div><div class="vs-pnum">${challengeData.score}</div></div>
+      </div>
+      <div class="vs-result" style="color:${won?'var(--green)':tied?'var(--accent)':'var(--red)'}">${won?'🏆 You win!':tied?'🤝 Tie!':'😤 They win — challenge back!'}</div>
+    </div>`;
+  } else vsEl.innerHTML='';
+
+  const link=buildLink(playerName,score,currentSeed);
+  document.getElementById('share-box').dataset.link=link;
+  document.getElementById('share-text').innerHTML=`🧠 <b>Reflex Quiz</b> — I scored <b>${score} pts</b> (${correct}/${total} correct). Can you beat me?`;
+  show('screen-end');
+}
+
+function copyShare(){
+  const link=document.getElementById('share-box').dataset.link||location.href;
+  const txt=`🧠 Reflex Quiz — Pop Culture Speed Test\nI scored ${score} pts (${correct}/${gameQuestions.length} correct). Can you beat me?\n${link}`;
+  navigator.clipboard.writeText(txt).then(()=>{
+    document.getElementById('copied-msg').textContent='✓ Copied! Send it to a friend.';
+    setTimeout(()=>document.getElementById('copied-msg').textContent='',3000);
+  }).catch(()=>prompt('Copy this link:',link));
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{checkChallenge();renderLB()});
+</script>
+</body>
+</html>
